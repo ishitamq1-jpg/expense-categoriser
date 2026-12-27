@@ -9,6 +9,9 @@ Upload a CSV of expenses. Gemini sorts them into categories and the app shows wh
 - Totals, top category and spending split chart
 - Monthly summary with change from last month
 - CSV download
+- Survival date: predicts when your money runs out
+- Price in days: shows what a purchase really costs you
+- Can I afford it?: checks before you spend
 
 ## Run it
 1. `pip install -r requirements.txt`
@@ -16,4 +19,4 @@ Upload a CSV of expenses. Gemini sorts them into categories and the app shows wh
 3. `streamlit run app.py`
 
 ## Next
-"Will my money last?" prediction.
+Mood based on your runway.
