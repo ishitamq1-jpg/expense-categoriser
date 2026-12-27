@@ -1,16 +1,19 @@
-# Expense Categoriser
+# 💸 SpendSense
 
-Upload a CSV of expenses and Gemini sorts them into categories, with a total and a chart.
+Upload a CSV of expenses. Gemini sorts them into categories and the app shows where your money goes.
 
-![App screenshot](screenshot.png)
+![SpendSense dashboard](dashboard.png)
+
+## Features
+- AI categorisation, with backup models if one is busy
+- Totals, top category and spending split chart
+- Monthly summary with change from last month
+- CSV download
 
 ## Run it
 1. `pip install -r requirements.txt`
 2. Create a `.env` file with `GEMINI_API_KEY=your_key`
 3. `streamlit run app.py`
 
-## What I handled
-Busy models (503 errors): the app tries a backup model.
-
 ## Next
-Download button, monthly filter, manual category correction.
+"Will my money last?" prediction.
