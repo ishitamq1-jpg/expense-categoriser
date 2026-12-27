@@ -114,3 +114,67 @@ if st.button("📝 Write my summary"):
             continue
     else:
         st.error("All models are busy. Try again shortly.")
+from datetime import timedelta
+
+st.divider()
+st.subheader("⏳ Will my money last?")
+
+dated = data.assign(day=pd.to_datetime(data["date"], errors="coerce")).dropna(subset=["day"])
+
+allowance = st.number_input("Money for this month (₹)", min_value=0, value=5000, step=500)
+today = st.date_input("Calculate as of", value=dated["day"].max().date())
+
+month = dated[(dated["day"].dt.year == today.year)
+              & (dated["day"].dt.month == today.month)
+              & (dated["day"].dt.day <= today.day)]
+
+one_time = st.multiselect(
+    "One-time payments (not daily habits)",
+    month["description"].unique(),
+    default=month[month["category"] == "Bills"]["description"].unique(),
+)
+
+left = allowance - month["amount"].sum()
+daily = month[~month["description"].isin(one_time)]["amount"].sum() / today.day
+month_end = (pd.Timestamp(today) + pd.offsets.MonthEnd(0)).date()
+days_to_go = (month_end - today).days
+
+if left <= 0:
+    st.error("🆘 This month's money is already used up.")
+    st.stop()
+if daily == 0:
+    st.info("No daily spending found for this month yet.")
+    st.stop()
+
+# 1. Survival date
+if left / daily >= days_to_go:
+    st.success(f"You'll make it, with about ₹{left - daily * days_to_go:,.0f} to spare.")
+else:
+    runout = today + timedelta(days=int(left / daily))
+    st.warning(f"At this pace, your money runs out on **{runout:%d %B}**.")
+
+a, b, c = st.columns(3)
+a.metric("Money left", f"₹{left:,.0f}", border=True)
+b.metric("You spend per day", f"₹{daily:,.0f}", border=True)
+c.metric("Safe to spend per day", f"₹{left / max(days_to_go, 1):,.0f}", border=True)
+
+# 2. Price in days
+st.subheader("📆 Price in days")
+item = st.selectbox(
+    "Pick an expense", month.index,
+    format_func=lambda i: f"{month.at[i, 'description']} (₹{month.at[i, 'amount']:,.0f})",
+)
+st.write(f"That cost you **{month.at[item, 'amount'] / daily:.1f} days** of normal spending.")
+
+# 3. Can I afford it?
+st.subheader("🤔 Can I afford it?")
+price = st.number_input("Price of the thing you want (₹)", min_value=0, value=800, step=100)
+
+if price > left:
+    st.error(f"Not this month. You're ₹{price - left:,.0f} short.")
+elif (left - price) / daily >= days_to_go:
+    st.success("Yes! You'll still reach month-end.")
+else:
+    runout = today + timedelta(days=int((left - price) / daily))
+    st.warning(f"You can, but your money will run out on **{runout:%d %B}**, "
+               f"{price / daily:.1f} days sooner than without it.")       
